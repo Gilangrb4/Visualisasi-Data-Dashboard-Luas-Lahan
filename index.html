@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoJabar - Lahan Industri</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Mengatur animasi masuk (muncul perlahan dari bawah ke atas) */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in forwards;
+        }
+        
+        /* Mengatur animasi keluar (menghilang perlahan) */
+        .fade-out {
+            animation: fadeOut 0.3s ease-out forwards;
+        }
+
+        /* Keyframes untuk detail pergerakan animasi fade-in */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Keyframes untuk detail pergerakan animasi fade-out */
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(10px); }
+        }
+
+        /* Class ini sangat penting! Dipakai oleh JavaScript untuk menyembunyikan halaman yang sedang tidak aktif */
+        .hidden-view {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <div id="loading-screen" class="fixed inset-0 z-[100] bg-slate-50 flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+        <h1 class="text-xl font-semibold text-slate-700 animate-pulse">Memuat GeoJabar...</h1>
+    </div>
+
+    <nav class="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm hidden-view" id="main-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                
+                <div class="flex items-center">
+                    <i class="fa-solid fa-map-location-dot text-blue-600 text-2xl mr-2"></i>
+                    <span class="font-bold text-xl tracking-tight">Geo<span class="text-blue-600">Jabar</span></span>
+                </div>
+                
+                <div class="flex items-center space-x-2 sm:space-x-4">
+                    <button onclick="switchTab('beranda')" id="btn-beranda" class="flex items-center px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 bg-blue-50 text-blue-700">
+                        <i class="fa-solid fa-house mr-1.5"></i>
+                        <span class="hidden sm:inline">Beranda</span>
+                    </button>
+                    
+                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="flex items-center px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                        <i class="fa-solid fa-chart-pie mr-1.5"></i>
+                        <span class="hidden sm:inline">Dashboard</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" class="flex-grow hidden-view">
+        
+        <section id="view-beranda" class="max-w-7xl mx-auto px-4 py-12 fade-in">
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-700 px-8 py-16 text-center sm:text-left sm:px-12 sm:py-20 flex flex-col sm:flex-row items-center justify-between">
+                    <div class="text-white max-w-2xl">
+                        <h1 class="text-3xl sm:text-4xl font-bold mb-4 leading-tight">Pemetaan Luas Lahan Kawasan Industri Jawa Barat</h1>
+                        <p class="text-blue-100 text-lg mb-8">Eksplorasi data sebaran kawasan industri di berbagai Kabupaten dan Kota di Jawa Barat secara interaktif. Solusi analitik untuk perencanaan dan tata ruang wilayah.</p>
+                        <button onclick="switchTab('dashboard')" class="bg-white text-blue-700 hover:bg-slate-50 font-semibold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:-translate-y-1">
+                            <i class="fa-solid fa-chart-simple mr-2"></i> Lihat Dashboard
+                        </button>
+                    </div>
+                    <div class="hidden sm:block">
+                        <i class="fa-solid fa-map-location-dot text-white/20 text-[150px]"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6 text-center sm:text-left">Fitur Dashboard</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Peta Persebaran (Geo Map)</h3>
+                        <p class="text-slate-600 text-sm">Visualisasi geospasial untuk melihat titik konsentrasi kawasan industri di Jawa Barat. Daerah dengan lahan terluas ditandai dengan warna yang lebih gelap.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Analisis Tren & Peringkat</h3>
+                        <p class="text-slate-600 text-sm">Menampilkan peringkat 10 besar Kabupaten/Kota dengan lahan terluas, serta grafik garis untuk memantau tren pertumbuhan lahan dari tahun 2023 hingga 2025.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-calculator"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Ringkasan Metrik (Scorecard)</h3>
+                        <p class="text-slate-600 text-sm">Indikator angka cepat untuk melihat total luas lahan, rata-rata luasan per daerah, dan perbandingannya dengan data tahun sebelumnya secara langsung.</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="view-dashboard" class="max-w-7xl mx-auto px-4 py-8 hidden-view">
+    
+    <div class="mb-6 flex justify-between items-end">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-900">Dashboard Persebaran Kawasan Industri</h2>
+            <p class="text-slate-500 mt-1 text-sm">Data interaktif provinsi Jawa Barat berdasarkan luas lahan (Hektar).</p>
+        </div>
+    </div>
+
+    <div class="w-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto relative">
+        
+        <div class="absolute inset-0 flex items-center justify-center -z-10 bg-slate-50">
+            <div class="flex flex-col items-center">
+                <i class="fa-solid fa-circle-notch fa-spin text-3xl text-blue-500 mb-3"></i>
+                <p class="text-slate-400 text-sm">Menghubungkan ke Looker Studio...</p>
+            </div>
+        </div>
+
+        <iframe 
+            width="100%" 
+            src="https://datastudio.google.com/embed/reporting/ece4d24a-7d33-44ca-becd-95f694aac810/page/X7W0F" 
+            frameborder="0" 
+            style="border:0; min-width: 1200px; height: 2000px;" 
+            allowfullscreen 
+            sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox">
+        </iframe>
+    </div>
+
+</section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto hidden-view" id="main-footer">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-slate-500">
+            <p>&copy; <span id="year"></span> GeoJabar. Data by Open Data Jabar.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Mengisi tahun secara otomatis pada footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // LOGIKA 1: Menghilangkan layar loading setelah web terbuka
+        document.addEventListener('DOMContentLoaded', () => {
+            // Memberikan waktu jeda 1.5 detik
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loading-screen');
+                const nav = document.getElementById('main-nav');
+                const content = document.getElementById('main-content');
+                const footer = document.getElementById('main-footer');
+
+                // Memicu CSS transition agar opacity jadi 0 (menghilang perlahan)
+                loadingScreen.style.opacity = '0';
+                
+                // Menunggu 0.5 detik (durasi transisi CSS), lalu buang loading screen dari tampilan
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    
+                    // Memunculkan Navbar, Main Content, dan Footer
+                    nav.classList.remove('hidden-view');
+                    content.classList.remove('hidden-view');
+                    footer.classList.remove('hidden-view');
+                }, 500);
+
+            }, 1500);
+        });
+
+        // LOGIKA 2: Fungsi untuk ganti-ganti halaman (Tab)
+        function switchTab(tabName) {
+            // Mengambil elemen pembungkus halaman Beranda dan Dashboard
+            const viewBeranda = document.getElementById('view-beranda');
+            const viewDashboard = document.getElementById('view-dashboard');
+            
+            // Mengambil elemen tombol di Navbar
+            const btnBeranda = document.getElementById('btn-beranda');
+            const btnDashboard = document.getElementById('btn-dashboard');
+
+            // Class warna Tailwind untuk menandai tombol yang sedang di-klik (aktif)
+            const activeClasses = ['bg-blue-50', 'text-blue-700'];
+            // Class warna Tailwind untuk tombol yang tidak di-klik (mati)
+            const inactiveClasses = ['text-slate-600', 'hover:bg-slate-100', 'hover:text-slate-900'];
+
+            // Jika user mengklik menu Beranda
+            if (tabName === 'beranda') {
+                // Sembunyikan halaman dashboard
+                viewDashboard.classList.remove('fade-in');
+                viewDashboard.classList.add('hidden-view'); 
+                
+                // Tampilkan halaman beranda dengan animasi muncul
+                viewBeranda.classList.remove('hidden-view'); 
+                viewBeranda.classList.add('fade-in'); 
+
+                // Ganti warna tombol Beranda jadi warna aktif
+                btnBeranda.classList.add(...activeClasses);
+                btnBeranda.classList.remove(...inactiveClasses);
+                
+                // Ganti warna tombol Dashboard jadi warna redup
+                btnDashboard.classList.add(...inactiveClasses);
+                btnDashboard.classList.remove(...activeClasses);
+            } 
+            // Jika user mengklik menu Dashboard
+            else if (tabName === 'dashboard') {
+                // Sembunyikan halaman beranda
+                viewBeranda.classList.remove('fade-in');
+                viewBeranda.classList.add('hidden-view'); 
+                
+                // Tampilkan halaman dashboard dengan animasi muncul
+                viewDashboard.classList.remove('hidden-view'); 
+                viewDashboard.classList.add('fade-in'); 
+
+                // Ganti warna tombol Dashboard jadi warna aktif
+                btnDashboard.classList.add(...activeClasses);
+                btnDashboard.classList.remove(...inactiveClasses);
+                
+                // Ganti warna tombol Beranda jadi warna redup
+                btnBeranda.classList.add(...inactiveClasses);
+                btnBeranda.classList.remove(...activeClasses);
+            }
+        }
+    </script>
+</body>
+</html>
